@@ -1,0 +1,65 @@
+[
+  {
+    "d": 32,
+    "lr": 0.001,
+    "val_accuracy": 0.4076666533946991,
+    "best_epoch": 10,
+    "params": 554534
+  },
+  {
+    "d": 32,
+    "lr": 0.003,
+    "val_accuracy": 0.41066667437553406,
+    "best_epoch": 4,
+    "params": 554534
+  },
+  {
+    "d": 32,
+    "lr": 0.01,
+    "val_accuracy": 0.41233333945274353,
+    "best_epoch": 1,
+    "params": 554534
+  },
+  {
+    "d": 64,
+    "lr": 0.001,
+    "val_accuracy": 0.4266666769981384,
+    "best_epoch": 9,
+    "params": 1109062
+  },
+  {
+    "d": 64,
+    "lr": 0.003,
+    "val_accuracy": 0.42133334279060364,
+    "best_epoch": 4,
+    "params": 1109062
+  },
+  {
+    "d": 64,
+    "lr": 0.01,
+    "val_accuracy": 0.41999998688697815,
+    "best_epoch": 1,
+    "params": 1109062
+  },
+  {
+    "d": 128,
+    "lr": 0.001,
+    "val_accuracy": 0.4180000126361847,
+    "best_epoch": 10,
+    "params": 2218118
+  },
+  {
+    "d": 128,
+    "lr": 0.003,
+    "val_accuracy": 0.4169999957084656,
+    "best_epoch": 2,
+    "params": 2218118
+  },
+  {
+    "d": 128,
+    "lr": 0.01,
+    "val_accuracy": 0.42399999499320984,
+    "best_epoch": 1,
+    "params": 2218118
+  }
+]

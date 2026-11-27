@@ -2,7 +2,7 @@ Task A: Which conference is this paper from?
 
 **Author:** Juan Antunez · CSCI 490-B9 Deep Learning, NIU, Fall 2026
 
-**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file and Data check.py
+**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file, Data check.py, write level1_bag.py, analyze_level1.py and helped organized the README. Once I ran them I wrote the interpretation myself as to what I saw. 
 
 ## 1. Task
 
@@ -49,32 +49,59 @@ The following shows the data (from MustCite-Mini) per venue and each split. The 
 
 ## 5. Evaluation
 
-<Which metric, which split, and what counts as success? Say why the metric fits your task.>
 I would use multiple metrics because there is no perfect metric. What one is deficient another isn't so having multiple can be a good idea. Therefor for metric I would pick Accuracy (shows the ones who are correct), Macro-F1 (shows how the model does on every venue equally standards), and Confusion Matrix (shows the venues who where identified incorrectly). As for the split i would also do multiple to cover each basis such as evaluating the final model once and don't re-split data that have already been done. Lastly, what counts as success is beating the level 0 baseline. The metrics that fit my data are the ones that will get me to as close as possible to no errors. 
-
 
 ## 6. Plan
 
-| Week | What I will do |
+| Dates | What I will do |
 |---|---|
-| 11/16 – 11/22 | Finish the proposal; train Level 1 on Colab, choose settings on validation, save results (progress report 11/19)|
-| 11/23 – 11/29 | Fine-tune DistilBERT (Level 2); run the title-only comparison and the NeurIPS-vs-ICLR experiment |
-| 11/30 – 12/3 | Evaluate each final model once on test; prepare the presentation (Levels 0–2) |
+| 11/28 – 11/30 | Fine-tune DistilBERT (Level 2), 3 seeds, test once per seed |
+| 12/1 – 12/3 | Run the NeurIPS-vs-ICLR experiment; prepare the presentation (Levels 0–2) |
 
 ## 7. Progress report (Level 1)
-
-**What I built.** to be determine
-**How it compares.** to be determine
-
-**What works, what does not.** to be determine
-
-**What I will change.** to be determine
-
 ## Results
 
-| Level | Model | Validation accuracy | Test accuracy | Results file |
-|---|---|---:|---:|---|
-| 0 | TF-IDF + logistic regression | 0.424 | 0.3923 | `results/level0_task_a_val.json`, `results/level0_task_a_test.json` |
+| Level | Model | Validation | Test | Results files |
+|---|---|---|---|---|
+| 0 | TF-IDF + logistic regression | 42.4 | 39.2 | `level0_task_a_val.json`, `level0_task_a_test.json` |
+| 1 | Embedding bag, d = 64 | 42.3 ± 0.5 | 38.8 ± 0.2 | `level1_bag_seed{0,1,2}_{val,test}.json` |
+
+Accuracy in %, mean ± standard deviation (population sd) over seeds 0, 1, 2. Chance is 16.7%.
+
+### 7a. What I built
+`level1_bag.py` is an embedding bag: each abstract (title + abstract, lowercased, split into words, cut at 256 tokens) becomes word ids from a 17,323-id vocabulary built from training words seen 3+ times. An `nn.Embedding(17323, 64)` gives one vector per token, a masked mean over non-padding tokens gives one 64-number vector per abstract, and a linear layer gives 6 venue logits. It has 1,109,062 trainable parameters. It is trained with cross-entropy and AdamW (weight decay 1e-4, batch 64) for up to 10 epochs, keeping the epoch with the best validation accuracy.
+
+I tuned two settings on validation only, with seed 0: d in {32, 64, 128} and learning rate in {0.001, 0.003, 0.01}. Validation accuracy ranged from 40.8% to 42.7%; d = 64 with lr = 0.001 was best (42.7%, best epoch 9). All nine values are in `results/level1_bag_tuning.json`. I then trained that setting with seeds 0, 1, 2 and evaluated the test set once per seed.
+
+### 7b. How it compares
+Level 1 ties Level 0: 42.3 ± 0.5 vs 42.4 on validation and 38.8 ± 0.2 vs 39.2 on test. My expected number in the proposal was 45.0% validation accuracy, so the result came in about 2.7 points below it. Level 1 also has slightly lower macro-F1 on validation than Level 0 (39.6 vs 41.1), because it does badly on NeurIPS.
+
+The average hides a change in which venues are right (validation recall, mean of 3 seeds):
+
+| Venue | Level 0 | Level 1 |
+|---|---|---|
+| AAAI | 33.8 | 42.1 |
+| ACL | 71.6 | 79.0 |
+| CVPR | 68.6 | 69.8 |
+| ICLR | 16.0 | 20.1 |
+| ICML | 26.2 | 25.8 |
+| NeurIPS | 38.2 | 16.8 |
+
+Level 1 gains on AAAI, ACL and ICLR but loses more than half of its NeurIPS recall. In the seed 0 confusion matrix only 92 of 500 NeurIPS papers are predicted correctly; the rest spread across ICML (100), ACL (89), CVPR (79), AAAI (77) and ICLR (63). The largest single confusion is AAAI predicted as CVPR (134 papers). NeurIPS, ICML and ICLR are mixed together, as expected for venues that publish similar work.
+
+![Training and validation loss, seed 0](figures/level1_bag_loss.png)
+
+### 7c. What works, what does not
+- A larger learning rate overfit faster: with lr = 0.01 the best validation epoch was epoch 1, with lr = 0.003 it was epoch 2 to 4.
+- A larger embedding (d = 128, 2.2M parameters) did not help (41.7 to 42.4 vs 42.7 for d = 64). More parameters did not beat the 12,000-abstract limit.
+- The tuning gaps (up to about 2 points) are about the size of the seed noise (sd 0.5), so I cannot say any single setting is clearly better.
+- The chosen setting peaked at epoch 9 of 10, so it may not have fully converged; I did not try more than 10 epochs.
+- Validation (42.3) is about 3.5 points higher than test (38.8), and Level 0 shows the same gap (42.4 vs 39.2). My guess is the year split: validation is 2024 and test is 2025, so 2025 abstracts are further from the 2020–2023 training years and use words my vocabulary maps to "unknown". I have not tested this.
+
+### 7d. What I will change
+**Level 2.** I will fine-tune DistilBERT on Task A on Colab (expected validation accuracy 52%, from the proposal), with seeds 0, 1, 2, a small learning rate (2e-5), about 3 epochs chosen on validation, and I will report training time. Level 1 tied the baseline, so I expect the gain to come from pretraining rather than from model size, since my 2.2M-parameter bag did not beat the 1.1M one.
+
+**Level 3 question.** Can a model tell NeurIPS papers from ICLR papers, and what separates them? Level 1 recalled only 16.8% of NeurIPS and 20.1% of ICLR papers on validation. I will train a NeurIPS-vs-ICLR classifier, compare it with the 50% chance level, run it on title only and on title + abstract, and report which words and features separate the two venues. I kept this question from the proposal because Level 1 confirmed that these venues are the hardest to separate.
 
 ## How to run
 
