@@ -91,6 +91,8 @@ Level 1 gains on AAAI, ACL and ICLR but loses more than half of its NeurIPS reca
 
 ![Training and validation loss, seed 0](figures/level1_bag_loss.png)
 
+Training loss falls steadily from about 1.77 to 1.09 over the 10 epochs, while validation loss falls more slowly, from about 1.75 to 1.42, and never rises; it is still creeping down at epoch 10. The gap between the two curves grows after epoch 2 (about 0.3 at the end), so the model fits the training abstracts better than new ones, but it has not started to overfit. I kept epoch 9, which had the best validation accuracy, and because the validation curve is flat but still falling, more epochs might add a little.
+
 ### 7c. What works, what does not
 - A larger learning rate overfit faster: with lr = 0.01 the best validation epoch was epoch 1, with lr = 0.003 it was epoch 2 to 4.
 - A larger embedding (d = 128, 2.2M parameters) did not help (41.7 to 42.4 vs 42.7 for d = 64). More parameters did not beat the 12,000-abstract limit.
@@ -105,6 +107,16 @@ Level 1 gains on AAAI, ACL and ICLR but loses more than half of its NeurIPS reca
 
 ## How to run
 
+Level 1
+```
+pip install numpy pandas scikit-learn matplotlib torch
+python level0_task_a.py
+python data_check.py
+python level1_bag.py
+python analyze_level1.py
+```
+
+Level 0
 ```
 pip install -r requirements.txt
 python level0_task_a.py        # or your own scripts
