@@ -147,6 +147,17 @@ Short Note: After looking at the table I came to determine certain things such a
 
 ## How to run
 
+Level 2
+```
+level2_distilbert.py
+level3_neurips_iclr.py
+level3_tfidf_words.py
+analyze_levels.py
+six new level3_tfidf_*.json files in results/
+git add .
+git commit -m "Add Level 2 DistilBERT and Level 3 NeurIPS-vs-ICLR scripts, Level 3 TF-IDF results"
+git push
+```
 Level 1
 ```
 pip install numpy pandas scikit-learn matplotlib torch
@@ -155,7 +166,6 @@ python data_check.py
 python level1_bag.py
 python analyze_level1.py
 ```
-
 Level 0
 ```
 pip install -r requirements.txt
