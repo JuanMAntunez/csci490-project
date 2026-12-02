@@ -1,6 +1,6 @@
 {
   "name": "level3_tfidf_reference_acl_cvpr_val",
-  "time": "2026-12-02 13:39:13",
+  "time": "2026-12-02 21:27:47",
   "config": {
     "task": "acl vs cvpr (reference pair)",
     "input": "title_abstract",

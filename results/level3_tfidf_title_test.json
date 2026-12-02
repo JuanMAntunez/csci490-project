@@ -1,6 +1,6 @@
 {
   "name": "level3_tfidf_title_test",
-  "time": "2026-12-02 13:39:00",
+  "time": "2026-12-02 21:27:26",
   "config": {
     "model": "tfidf words+bigrams, min_df=3 + logistic regression",
     "task": "neurips vs iclr",

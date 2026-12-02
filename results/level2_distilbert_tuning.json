@@ -1,0 +1,14 @@
+[
+  {
+    "lr": 2e-05,
+    "val_accuracy": 0.4830000102519989,
+    "best_epoch": 3,
+    "train_minutes": 4.5
+  },
+  {
+    "lr": 5e-05,
+    "val_accuracy": 0.49300000071525574,
+    "best_epoch": 2,
+    "train_minutes": 4.5
+  }
+]
