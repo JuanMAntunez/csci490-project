@@ -2,7 +2,7 @@ Task A: Which conference is this paper from?
 
 **Author:** Juan Antunez · CSCI 490-B9 Deep Learning, NIU, Fall 2026
 
-**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file, Data check.py, write level1_bag.py, analyze_level1.py and helped organized the README. Once I ran them I wrote the interpretation myself as to what I saw. 
+**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file, Data check.py, write level1_bag.py, analyze_level1.py and helped organized the README.It also helped me write level2_distilbert.py, level3_*.py and analyze_levels.py, and built the slides. Once I ran the code, I wrote the interpretation myself as to what I saw. I did copy some numbers and put them in here from the results to explain better what i looked at and found. 
 
 ## 1. Task
 
@@ -65,8 +65,10 @@ I would use multiple metrics because there is no perfect metric. What one is def
 |---|---|---|---|---|
 | 0 | TF-IDF + logistic regression | 42.4 | 39.2 | `level0_task_a_val.json`, `level0_task_a_test.json` |
 | 1 | Embedding bag, d = 64 | 42.3 ± 0.5 | 38.8 ± 0.2 | `level1_bag_seed{0,1,2}_{val,test}.json` |
+| 2 | DistilBERT, fine-tuned | 48.0 ± 1.0 | 45.7 ± 1.3 | `level2_distilbert_seed{0,1,2}_{val,test}.json` |
 
 Accuracy in %, mean ± standard deviation (population sd) over seeds 0, 1, 2. Chance is 16.7%.
+
 
 ### 7a. What I built
 `level1_bag.py` is an embedding bag: each abstract (title + abstract, lowercased, split into words, cut at 256 tokens) becomes word ids from a 17,323-id vocabulary built from training words seen 3+ times. An `nn.Embedding(17323, 64)` gives one vector per token, a masked mean over non-padding tokens gives one 64-number vector per abstract, and a linear layer gives 6 venue logits. It has 1,109,062 trainable parameters. It is trained with cross-entropy and AdamW (weight decay 1e-4, batch 64) for up to 10 epochs, keeping the epoch with the best validation accuracy.
@@ -103,7 +105,45 @@ Training loss falls steadily from about 1.77 to 1.09 over the 10 epochs, while v
 ### 7d. What I will change
 **Level 2.** I will fine-tune DistilBERT on Task A on Colab (expected validation accuracy 52%, from the proposal), with seeds 0, 1, 2, a small learning rate (2e-5), about 3 epochs chosen on validation, and I will report training time. Level 1 tied the baseline, so I expect the gain to come from pretraining rather than from model size, since my 2.2M-parameter bag did not beat the 1.1M one.
 
-**Level 3 question.** Can a model tell NeurIPS papers from ICLR papers, and what separates them? Level 1 recalled only 16.8% of NeurIPS and 20.1% of ICLR papers on validation. I will train a NeurIPS-vs-ICLR classifier, compare it with the 50% chance level, run it on title only and on title + abstract, and report which words and features separate the two venues. I kept this question from the proposal because Level 1 confirmed that these venues are the hardest to separate.
+### 7e. What I have changed
+| Level | Model | Val acc | Val macro-F1 | Test acc | Test macro-F1 |
+|---|---|---|---|---|---|
+| Level 0 | TF-IDF + logistic regression | 42.4 | 41.1 | 39.2 | 37.9 |
+| Level 1 | Embedding bag, d = 64 | 42.3 ± 0.5 | 39.6 ± 0.4 | 38.8 ± 0.2 | 36.1 ± 0.0 |
+| Level 2 | DistilBERT, fine-tuned | 48.0 ± 1.0 | 45.6 ± 0.1 | 45.7 ± 1.3 | 43.9 ± 0.3 |
+Accuracy and macro-F1 in %, mean ± sd (population) over seeds 0, 1, 2. Chance: 16.7%.
+
+Level 2 tuning (seed 0, validation): [{'lr': 2e-05, 'val_accuracy': 0.4830000102519989, 'best_epoch': 3, 'train_minutes': 4.5}, {'lr': 5e-05, 'val_accuracy': 0.49300000071525574, 'best_epoch': 2, 'train_minutes': 4.5}]
+Level 2: lr 5e-05, best epochs [2, 2, 3], train minutes [4.5, 4.5, 4.5] on Tesla T4, params 66,367,494
+
+Per-venue recall on validation (%), mean of seeds:
+| Venue | Level 0 | Level 1 | Level 2 |
+|---|---|---|---|
+| AAAI | 33.8 | 42.1 | 42.6 |
+| ACL | 71.6 | 79.0 | 84.5 |
+| CVPR | 68.6 | 69.8 | 77.1 |
+| ICLR | 16.0 | 20.1 | 22.1 |
+| ICML | 26.2 | 25.8 | 35.8 |
+| NEURIPS | 38.2 | 16.8 | 25.8 |
+
+Level 2 largest confusions on validation (mean count, true -> predicted): [(141, 'aaai', 'cvpr'), (132, 'iclr', 'neurips'), (87, 'neurips', 'icml'), (83, 'neurips', 'cvpr')]
+
+Level 3, NeurIPS vs ICLR (chance 50%): accuracy %
+| Model | Input | Validation | Test |
+|---|---|---|---|
+| TF-IDF + LR (C=0.5) | title only | 55.1 | 52.6 |
+| TF-IDF + LR (C=5) | title + abstract | 57.3 | 53.8 |
+| DistilBERT | title only | 55.7 ± 1.1 | 56.5 ± 1.4 |
+| DistilBERT | title + abstract | 57.7 ± 0.4 | 56.6 ± 0.9 |
+Reference pair ACL vs CVPR, TF-IDF + LR, validation: 94.5
+TF-IDF title test: predicted NeurIPS for 636 of 1000 papers
+TF-IDF title_abstract test: predicted NeurIPS for 812 of 1000 papers
+Top neurips words (title + abstract): bayesian, bounds, guarantees, our results, multi, online, map, co, one, complexity, optimal, bound
+Top iclr words (title + abstract): training, representation learning, representations, tasks, gradient, how, unsupervised, trained, networks, dependent, translation, architectures
+
+Short Note: After looking at the table I came to determine certain things such as the value accuracy, value macro-F1, test accuracy, and test macro=f1 where significantly better than level 0 and level 1. Even do I expected 52% from Val accuracy, 48% is not way off. Definitely the pretraining helped because the scores improved once they where applied. 
+
+**Level 3 question.** Can a model tell NeurIPS papers from ICLR papers due to their similiraties being so great, and what separates them? Level 1 recalled only 16.8% of NeurIPS and 20.1% of ICLR papers on validation. I will train a NeurIPS-vs-ICLR classifier, compare it with the 50% chance level, run it on title only and on title + abstract, and report which words and features separate the two venues. I kept this question from the proposal because Level 1 confirmed that these venues are the hardest to separate.
 
 ## How to run
 
