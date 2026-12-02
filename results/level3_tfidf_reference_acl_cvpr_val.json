@@ -1,0 +1,71 @@
+{
+  "name": "level3_tfidf_reference_acl_cvpr_val",
+  "time": "2026-12-02 13:39:13",
+  "config": {
+    "task": "acl vs cvpr (reference pair)",
+    "input": "title_abstract",
+    "C": 5
+  },
+  "metrics": {
+    "accuracy": 0.945,
+    "macro_f1": 0.9449876222149984,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        480,
+        20,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        35,
+        465,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "labels": [
+      "aaai",
+      "acl",
+      "cvpr",
+      "iclr",
+      "icml",
+      "neurips"
+    ]
+  }
+}

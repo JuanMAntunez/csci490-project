@@ -1,0 +1,95 @@
+{
+  "name": "level3_tfidf_title_test",
+  "time": "2026-12-02 13:39:00",
+  "config": {
+    "model": "tfidf words+bigrams, min_df=3 + logistic regression",
+    "task": "neurips vs iclr",
+    "input": "title",
+    "C": 0.5,
+    "tuning": [
+      {
+        "C": 0.5,
+        "val_accuracy": 0.551
+      },
+      {
+        "C": 1,
+        "val_accuracy": 0.543
+      },
+      {
+        "C": 2,
+        "val_accuracy": 0.543
+      },
+      {
+        "C": 5,
+        "val_accuracy": 0.533
+      },
+      {
+        "C": 10,
+        "val_accuracy": 0.528
+      }
+    ],
+    "train_size": 4000
+  },
+  "metrics": {
+    "accuracy": 0.526,
+    "macro_f1": 0.5170676838810642,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        195,
+        0,
+        305
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        169,
+        0,
+        331
+      ]
+    ],
+    "labels": [
+      "aaai",
+      "acl",
+      "cvpr",
+      "iclr",
+      "icml",
+      "neurips"
+    ]
+  }
+}
