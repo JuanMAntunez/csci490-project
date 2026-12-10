@@ -1,0 +1,52 @@
+{
+  "n_papers": 1000,
+  "wrong_with_all_3_seeds": 298,
+  "right_with_all_3_seeds": 449,
+  "seeds_disagree": 253,
+  "iclr_wrong_with_all_3_seeds": 190,
+  "examples_true_iclr": [
+    {
+      "paper_id": "005b755a-0023-5138-8611-b643baca7bc8",
+      "title": "Online Information Acquisition: Hiring Multiple Agents"
+    },
+    {
+      "paper_id": "00e777a1-67a2-5a95-9654-77a494a1201d",
+      "title": "Achieving Fairness in Multi-Agent MDP Using Reinforcement Learning"
+    },
+    {
+      "paper_id": "01b9db1d-04a0-5ff9-a280-e34ceb038712",
+      "title": "Federated Causal Discovery from Heterogeneous Data"
+    },
+    {
+      "paper_id": "052080cf-c8a3-5733-a147-af22b84f9295",
+      "title": "GRAPH-CONSTRAINED DIFFUSION FOR END-TO-END PATH PLANNING"
+    },
+    {
+      "paper_id": "0600601a-9b7a-5815-9077-e7ce30fa9ceb",
+      "title": "Horizon-free Reinforcement Learning in Adversarial Linear Mixture MDPs"
+    }
+  ],
+  "neurips_wrong_with_all_3_seeds": 108,
+  "examples_true_neurips": [
+    {
+      "paper_id": "007a5f2a-59c7-5c88-85e4-95237e827ec0",
+      "title": "Pretraining with Random Noise for Fast and Robust Learning without Weight Transport"
+    },
+    {
+      "paper_id": "00a2113e-23f7-5fd1-ae61-6a124aa1befe",
+      "title": "The Price of Implicit Bias in Adversarially Robust Generalization"
+    },
+    {
+      "paper_id": "02ad7eee-4987-5c60-850c-f17d37155a8f",
+      "title": "Learning Complete Protein Representation by Dynamically Coupling of Sequence and Structure"
+    },
+    {
+      "paper_id": "04cf115f-2672-5ce0-9f71-d6ce78446de1",
+      "title": "Unveiling the Hidden Structure of Self-Attention via Kernel Principal Component Analysis"
+    },
+    {
+      "paper_id": "0fd6d2bb-cd54-5d2a-bcd1-ac4d9a92da90",
+      "title": "A Critical Evaluation of AI Feedback for Aligning Large Language Models"
+    }
+  ]
+}

@@ -2,7 +2,9 @@ Task A: Which conference is this paper from?
 
 **Author:** Juan Antunez · CSCI 490-B9 Deep Learning, NIU, Fall 2026
 
-**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file, Data check.py, write level1_bag.py, analyze_level1.py and helped organized the README.It also helped me write level2_distilbert.py, level3_*.py and analyze_levels.py, and built the slides. Once I ran the code, I wrote the interpretation myself as to what I saw. I did copy some numbers and put them in here from the results to explain better what i looked at and found. 
+**Final report:** [`report.pdf`](report.pdf) (source: [`report/report.docx`](report/report.docx), built by `report/build_report.js`).
+
+**AI tool use:** I used VS Code with the assistance of Claude to create a sample.md file, Data check.py, write level1_bag.py, analyze_level1.py and helped organized the README.It also helped me write level2_distilbert.py, level3_*.py and analyze_levels.py, and built the slides. For the final report, Claude wrote report_numbers.py and level3_errors.py (they only read files in results/), drafted report.pdf from this README and the results files, and updated this README; I checked every number against results/. Once I ran the code, I wrote the interpretation myself as to what I saw. I did copy some numbers and put them in here from the results to explain better what i looked at and found. 
 
 ## 1. Task
 
@@ -58,8 +60,19 @@ I would use multiple metrics because there is no perfect metric. What one is def
 | 11/28 – 11/30 | Fine-tune DistilBERT (Level 2), 3 seeds, test once per seed |
 | 12/1 – 12/3 | Run the NeurIPS-vs-ICLR experiment; prepare the presentation (Levels 0–2) |
 
+## Final results (all levels)
+
+| Level | Model | Val acc | Val macro-F1 | Test acc | Test macro-F1 | Results files |
+|---|---|---|---|---|---|---|
+| 0 | TF-IDF + logistic regression | 42.4 | 41.1 | 39.2 | 37.9 | `level0_task_a_{val,test}.json` |
+| 1 | Embedding bag, d = 64 | 42.3 ± 0.5 | 39.6 ± 0.4 | 38.8 ± 0.2 | 36.1 ± 0.0 | `level1_bag_seed{0,1,2}_{val,test}.json` |
+| 2 | DistilBERT, fine-tuned | 48.0 ± 1.0 | 45.6 ± 0.1 | 45.7 ± 1.3 | 43.9 ± 0.3 | `level2_distilbert_seed{0,1,2}_{val,test}.json` |
+| 3 | NeurIPS vs ICLR (2 classes, chance 50%), best: DistilBERT, title + abstract | 57.7 ± 0.4 | 57.4 ± 0.3 | 56.6 ± 0.9 | 55.9 ± 0.8 | `level3_distilbert_title_abstract_seed{0,1,2}_{val,test}.json` |
+
+Accuracy and macro-F1 in %, mean ± sd (population) over seeds 0, 1, 2. Six-way chance: 16.7%. Level 3 details are in section 8; the report is [`report.pdf`](report.pdf).
+
 ## 7. Progress report (Level 1)
-## Results
+### Results
 
 | Level | Model | Validation | Test | Results files |
 |---|---|---|---|---|
@@ -113,8 +126,8 @@ Training loss falls steadily from about 1.77 to 1.09 over the 10 epochs, while v
 | Level 2 | DistilBERT, fine-tuned | 48.0 ± 1.0 | 45.6 ± 0.1 | 45.7 ± 1.3 | 43.9 ± 0.3 |
 Accuracy and macro-F1 in %, mean ± sd (population) over seeds 0, 1, 2. Chance: 16.7%.
 
-Level 2 tuning (seed 0, validation): [{'lr': 2e-05, 'val_accuracy': 0.4830000102519989, 'best_epoch': 3, 'train_minutes': 4.5}, {'lr': 5e-05, 'val_accuracy': 0.49300000071525574, 'best_epoch': 2, 'train_minutes': 4.5}]
-Level 2: lr 5e-05, best epochs [2, 2, 3], train minutes [4.5, 4.5, 4.5] on Tesla T4, params 66,367,494
+Level 2 tuning (seed 0, validation): lr 2e-5 gave 48.3% (best epoch 3), lr 5e-5 gave 49.3% (best epoch 2), so I chose 5e-5.
+Level 2 final runs: best epochs 2, 2, 3; 4.5 minutes per run on a Tesla T4; 66,367,494 parameters.
 
 Per-venue recall on validation (%), mean of seeds:
 | Venue | Level 0 | Level 1 | Level 2 |
@@ -126,7 +139,7 @@ Per-venue recall on validation (%), mean of seeds:
 | ICML | 26.2 | 25.8 | 35.8 |
 | NEURIPS | 38.2 | 16.8 | 25.8 |
 
-Level 2 largest confusions on validation (mean count, true -> predicted): [(141, 'aaai', 'cvpr'), (132, 'iclr', 'neurips'), (87, 'neurips', 'icml'), (83, 'neurips', 'cvpr')]
+Level 2 largest confusions on validation (mean count of 500, true -> predicted): AAAI -> CVPR 141, ICLR -> NeurIPS 132, NeurIPS -> ICML 87, NeurIPS -> CVPR 83.
 
 Level 3, NeurIPS vs ICLR (chance 50%): accuracy %
 | Model | Input | Validation | Test |
@@ -145,31 +158,47 @@ Short Note: After looking at the table I came to determine certain things such a
 
 **Level 3 question.** Can a model tell NeurIPS papers from ICLR papers due to their similiraties being so great, and what separates them? Level 1 recalled only 16.8% of NeurIPS and 20.1% of ICLR papers on validation. I will train a NeurIPS-vs-ICLR classifier, compare it with the 50% chance level, run it on title only and on title + abstract, and report which words and features separate the two venues. I kept this question from the proposal because Level 1 confirmed that these venues are the hardest to separate.
 
-## How to run
+## 8. Level 3: Can any model tell NeurIPS from ICLR?
 
-Level 2
+**Question.** Can a model tell NeurIPS papers from ICLR papers from their text, and does the abstract carry more of the difference than the title? (Kept from the proposal; Levels 1 and 2 confirmed ICLR is the hardest venue.)
+
+**Setup.** Only NeurIPS and ICLR papers, same year split (train 4,000, validation 1,000, test 1,000; chance 50%). The two settings differ in one thing: title only vs title + abstract. TF-IDF + LR chooses C on validation (deterministic, one run); DistilBERT uses the Level 2 recipe with lr 2e-5 fixed in advance, seeds 0, 1, 2. Reference: ACL vs CVPR with the same TF-IDF recipe.
+
+| Model | Input | Validation | Test |
+|---|---|---|---|
+| TF-IDF + LR (C=0.5) | title only | 55.1 | 52.6 |
+| TF-IDF + LR (C=5) | title + abstract | 57.3 | 53.8 |
+| DistilBERT | title only | 55.7 ± 1.1 | 56.5 ± 1.4 |
+| DistilBERT | title + abstract | 57.7 ± 0.4 | 56.6 ± 0.9 |
+| TF-IDF + LR, ACL vs CVPR (reference) | title + abstract | 94.5 | – |
+
+Accuracy in %, from `results/level3_*.json` and `results/report_numbers.json`.
+
+![Level 3: NeurIPS vs ICLR](figures/level3_neurips_iclr.png)
+
+- The models lean to NeurIPS: TF-IDF (title + abstract) predicts NeurIPS for 812 of 1,000 test papers (ICLR recall 22.6%); DistilBERT is more balanced (ICLR recall 44.1 ± 2.5%, NeurIPS 69.1 ± 3.6%).
+- Words: NeurIPS = bayesian, bounds, guarantees, online, complexity, optimal (theory); ICLR = training, representation learning, representations, gradient, unsupervised, architectures. Topic words, not style.
+- Errors (`level3_errors.py`, validation only): 298 of 1,000 papers are wrong with all three seeds (190 ICLR -> NeurIPS, 108 NeurIPS -> ICLR). The ICLR papers always called NeurIPS are about RL bounds, causal discovery, online agents; the NeurIPS papers always called ICLR are about representations, self-attention, language models. See `results/level3_errors_val.json`.
+
+**Answer.** Only barely: the best models tell NeurIPS from ICLR at about 57% where guessing gets 50% (vs 94.5% for ACL vs CVPR), and adding the abstract gives no gain on test beyond seed noise (DistilBERT 56.6 ± 0.9 vs 56.5 ± 1.4). **Limits:** one split, 4,000 training papers, DistilBERT not pretrained on scientific text, reference pair only TF-IDF on validation, and the label is where a paper was published, which many papers could fit either way.
+
+## How to reproduce
+
+Run from the repository folder, in this order. Levels 0 and 1 and the analysis run on a laptop CPU; Levels 2 and 3 (DistilBERT) need a GPU, so run them on Colab with `run_on_colab.ipynb` and copy the files it writes into `results/`.
+
 ```
-level2_distilbert.py
-level3_neurips_iclr.py
-level3_tfidf_words.py
-analyze_levels.py
-six new level3_tfidf_*.json files in results/
-git add .
-git commit -m "Add Level 2 DistilBERT and Level 3 NeurIPS-vs-ICLR scripts, Level 3 TF-IDF results"
-git push
-```
-Level 1
-```
-pip install numpy pandas scikit-learn matplotlib torch
-python level0_task_a.py
-python data_check.py
-python level1_bag.py
-python analyze_level1.py
-```
-Level 0
-```
-pip install -r requirements.txt
-python level0_task_a.py        # or your own scripts
+pip install -r requirements.txt          # plus torch and transformers for Levels 1-3
+python data_check.py                     # counts per venue and split, writes samples.md
+python level0_task_a.py                  # Level 0 -> results/level0_task_a_{val,test}.json
+python level1_bag.py                     # Level 1 -> results/level1_bag_*.json
+python analyze_level1.py                 # Level 1 figure and tables
+python level2_distilbert.py              # Level 2 (GPU, ~20 min) -> results/level2_distilbert_*.json
+python level3_neurips_iclr.py            # Level 3 DistilBERT (GPU, ~10 min) -> results/level3_distilbert_*.json
+python level3_tfidf_words.py             # Level 3 TF-IDF and top words (CPU) -> results/level3_tfidf_*.json
+python analyze_levels.py                 # all tables for this README, figures/
+python level3_errors.py                  # Level 3 errors -> results/level3_errors_val.json
+python report_numbers.py                 # every number in the report -> results/report_numbers.json
+node report/build_report.js              # report/report.docx (then export it to report.pdf)
 ```
 
 ## Data source
